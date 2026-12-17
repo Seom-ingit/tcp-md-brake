@@ -6,9 +6,9 @@ Official open-source release ([GitHub](https://github.com/Seom-ingit/tcp-md-brak
 
 ## Overview
 
-Modern horizon-aware schedulers (such as Cosine Annealing) degrade when the true overfitting transition occurs earlier than the presupposed budget $T_{\max}$ or when a held-out validation set is unavailable. **TCP-MD** monitors the singular-value Shannon entropy $S(t) = \ln R_{\mathrm{eff}}(H_t)$ on a tiny fixed training anchor set ($N_{\mathrm{probe}} = 128$), computes a dimensionless **Relative Péclet Ratio** $\mathcal{P}(t)$, and drives a four-state congestion controller (`WARMUP -> ACTIVE -> FLUSH -> FLOOR`) with six frozen dimensionless constants:
+Modern horizon-aware schedulers (such as Cosine Annealing) degrade when the true overfitting transition occurs earlier than the presupposed budget <i>T</i><sub>max</sub> or when a held-out validation set is unavailable. **TCP-MD** monitors the singular-value Shannon entropy <i>S</i>(<i>t</i>) = ln <i>R</i><sub>eff</sub>(<i>H</i><sub><i>t</i></sub>) on a tiny fixed training anchor set (<i>N</i><sub>probe</sub> = 128), computes a dimensionless **Relative Péclet Ratio** 𝒫(<i>t</i>), and drives a four-state congestion controller (`WARMUP -> ACTIVE -> FLUSH -> FLOOR`) with six frozen dimensionless constants:
 
-- $R_{\mathrm{arm}}^2 = 0.85$, $R_{\mathrm{th}}^2 = 2/3$, $\mathcal{P}_{\mathrm{th}} = 0.50$, $\gamma_{\mathrm{MD}} = 0.5$, $T_{\mathrm{RTT}} = w$, $\eta_{\min} = 0.01\eta_0$.
+- <i>R</i><sub>arm</sub><sup>2</sup> = 0.85, <i>R</i><sub>th</sub><sup>2</sup> = 2/3, 𝒫<sub>th</sub> = 0.50, γ<sub>MD</sub> = 0.5, <i>T</i><sub>RTT</sub> = <i>w</i>, η<sub>min</sub> = 0.01 η<sub>0</sub>.
 
 > **Proprietary Source Isolation Notice**: The internal OccamFlow V5 dense optical-flow training codebase is proprietary and excluded from this public release. Only its public evaluation report log ([`results/v5_tcp_md_report.json`](results/v5_tcp_md_report.json)) backing Table 5 is included.
 
@@ -18,14 +18,14 @@ Modern horizon-aware schedulers (such as Cosine Annealing) degrade when the true
 
 ### Table 1: Synthetic 3-Layer MLP (20% Symmetric Label Noise, 800 Steps)
 
-| Method | Best Val Loss (Step) | Final Val Loss (Step 799) | Final $R_{\mathrm{eff}}$ | Halvings |
+| Method | Best Val Loss (Step) | Final Val Loss (Step 799) | Final <i>R</i><sub>eff</sub> | Halvings |
 |---|---:|---:|---:|---:|
-| `mlp_overfit` (Constant $\eta$) | **0.5712** (176) | 1.1818 | 43.54 | 0 |
+| `mlp_overfit` (Constant η) | **0.5712** (176) | 1.1818 | 43.54 | 0 |
 | `mlp_tcp_md` (Frozen TCP-MD) | 0.5822 (793) | **0.5822** | 60.02 | 7 |
 
 ### Table 2: ResNet-18 on Noisy CIFAR-100 (20% Label Noise, 3 Seeds Mean ± Std)
 
-| Arm ($T_{\max}$) | Peak Acc (%) | Lowest Loss | Final Acc (%) | Final Loss | Peak-to-Final Drop (%) | Overhead (%) |
+| Arm (<i>T</i><sub>max</sub>) | Peak Acc (%) | Lowest Loss | Final Acc (%) | Final Loss | Peak-to-Final Drop (%) | Overhead (%) |
 |---|---:|---:|---:|---:|---:|---:|
 | `cosine_wd_30` (30) | 60.94 ± 0.79 | 1.57 ± 0.04 | 59.48 ± 0.68 | 1.74 ± 0.02 | 1.46 ± 0.16 | 1.41 ± 0.01 |
 | `tcp_md_30` (30) | **62.36 ± 1.32** | **1.50 ± 0.06** | **61.62 ± 1.08** | **1.56 ± 0.05** | **0.74 ± 0.27** | 1.42 ± 0.01 |
@@ -33,7 +33,7 @@ Modern horizon-aware schedulers (such as Cosine Annealing) degrade when the true
 | `cosine_wd_60` (60) | 59.38 ± 0.76 | 1.62 ± 0.05 | 57.85 ± 1.23 | 2.58 ± 0.02 | 1.53 ± 0.85 | 1.41 ± 0.01 |
 | `tcp_md_60` (60) | **62.36 ± 1.32** | **1.50 ± 0.06** | **60.87 ± 1.23** | **1.62 ± 0.06** | 1.49 ± 0.31 | 1.43 ± 0.01 |
 
-### Table 3: Clean Small-Sample CIFAR-100 (10k Subset, 0% Noise, $T_{\max}=60$, 3 Seeds)
+### Table 3: Clean Small-Sample CIFAR-100 (10k Subset, 0% Noise, <i>T</i><sub>max</sub> = 60, 3 Seeds)
 
 | Arm | Peak Acc (%) | Lowest Loss (NLL) | Final Acc (%) | Final Loss (NLL) | Drop (%) |
 |---|---:|---:|---:|---:|---:|
@@ -43,7 +43,7 @@ Modern horizon-aware schedulers (such as Cosine Annealing) degrade when the true
 
 ### Table 4: Sensitivity Ablation & Oracle Denoising Ceiling (ResNet-18 × CIFAR-100, Seed 42)
 
-| Configuration | $\mathcal{P}_{\mathrm{th}}$ | $N_{\mathrm{probe}}$ | Peak Acc (Ep) | Final Acc | Drop (%) | Halvings |
+| Configuration | 𝒫<sub>th</sub> | <i>N</i><sub>probe</sub> | Peak Acc (Ep) | Final Acc | Drop (%) | Halvings |
 |---|---:|---:|---:|---:|---:|---:|
 | `tcp_md_30` (Default) | 0.50 | 128 | 61.95% (19) | 61.17% | 0.78% | 7 |
 | `ablation_pth_40` | 0.40 | 128 | 62.01% (15) | 61.01% | 1.00% | 7 |
